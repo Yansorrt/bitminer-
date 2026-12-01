@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0e1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>NEON MINER — крипто-империя</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <div id="toastContainer"></div>
+    <div id="floatContainer"></div>
+
+    <!-- ============ МИНИ-ИГРА "ПУЛЬС" ============ -->
+    <div id="pulseGame" class="pulse-game hidden"></div>
+
+    <!-- ============ СЛУЧАЙНОЕ СОБЫТИЕ ============ -->
+    <div id="eventBanner" class="event-banner hidden">
+        <div class="event-icon" id="eventIcon">⚡</div>
+        <div class="event-text" id="eventText">Событие!</div>
+        <button class="event-btn" id="eventBtn">ЗАБРАТЬ</button>
+    </div>
+
+    <div class="game-container">
+        <!-- ЛЕВАЯ ПАНЕЛЬ -->
+        <div class="clicker-panel">
+            <div class="brand">
+                <span class="brand-icon">⛏️</span>
+                <span class="brand-text">NEON<span class="brand-accent">MINER</span></span>
+            </div>
+
+            <div class="prestige-badge" id="prestigeBadge" title="Уровень престижа">
+                ✦ <span id="prestigeLevel">0</span>
+            </div>
+
+            <!-- ПИТОМЕЦ -->
+            <div class="pet" id="pet" title="Питомец-майнер. Корми его!">
+                <div class="pet-icon" id="petIcon">🤖</div>
+                <div class="pet-mood" id="petMood">😊</div>
+            </div>
+
+            <div class="crypto-icon" id="cryptoIcon">💎</div>
+
+            <button class="click-btn" id="clickBtn">
+                <span class="click-label">МАЙНИТЬ</span>
+                <span class="click-gain">+<span id="clickValue">1</span></span>
+            </button>
+
+            <div class="combo-display" id="comboDisplay"></div>
+
+            <div class="balance-display">
+                <div class="balance-num" id="balance">0</div>
+                <div class="balance-unit">NEON</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-label">В секунду</span>
+                    <span class="stat-value" id="perSecond">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Кликов</span>
+                    <span class="stat-value" id="totalClicks">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Бонус</span>
+                    <span class="stat-value" id="prestigeBonus">×1.0</span>
+                </div>
+            </div>
+
+            <div class="active-boosts" id="activeBoostsBar"></div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ -->
+        <div class="upgrades-panel">
+            <div class="tabs">
+                <button class="tab active" data-tab="click">⚡ Клик</button>
+                <button class="tab" data-tab="farm">🏭 Фермы</button>
+                <button class="tab" data-tab="company">🏢 Компания</button>
+                <button class="tab" data-tab="shop">🛒 Магазин</button>
+                <button class="tab" data-tab="research">🔬 Наука</button>
+                <button class="tab" data-tab="quests">📜 Квесты</button>
+                <button class="tab" data-tab="casino">🎰 Казино</button>
+                <button class="tab" data-tab="prestige">✦ Престиж</button>
+                <button class="tab" data-tab="achievements">🏆 Достижения</button>
+                <button class="tab" data-tab="stats">📊 Статистика</button>
+                <button class="tab" data-tab="settings">⚙️ Настройки</button>
+            </div>
+
+            <div class="tab-content active" id="tab-click">
+                <h2 class="section-title">Улучшения клика</h2>
+                <div class="upgrade-list" id="clickUpgrades"></div>
+            </div>
+
+            <div class="tab-content" id="tab-farm">
+                <h2 class="section-title">Фермы (авто-майнинг)</h2>
+                <div class="upgrade-list" id="farmUpgrades"></div>
+            </div>
+
+            <div class="tab-content" id="tab-company">
+                <h2 class="section-title">🏢 Твоя компания</h2>
+                <div class="company-header">
+                    <div class="company-info">
+                        <div class="company-name" id="companyName">NEON Corp</div>
+                        <div class="company-level">Уровень: <span id="companyLevel">1</span></div>
+                        <div class="company-bonus">Бонус компании: <span id="companyBonus">+0%</span></div>
+                    </div>
+                    <button class="company-upgrade-btn" id="upgradeCompanyBtn">Улучшить компанию</button>
+                </div>
+                <h2 class="section-title">👥 Работники</h2>
+                <div class="workers-list" id="workersList"></div>
+                <h2 class="section-title">🏗️ Здания компании</h2>
+                <div class="upgrade-list" id="buildingsList"></div>
+            </div>
+
+            <div class="tab-content" id="tab-shop">
+                <h2 class="section-title">🛒 Магазин</h2>
+                <div class="shop-categories">
+                    <button class="shop-cat active" data-cat="boosts">⚡ Бусты</button>
+                    <button class="shop-cat" data-cat="multipliers">📈 Множители</button>
+                    <button class="shop-cat" data-cat="skins">🎨 Скины</button>
+                    <button class="shop-cat" data-cat="special">🌟 Особые</button>
+                </div>
+                <div class="shop-list" id="shopList"></div>
+            </div>
+
+            <div class="tab-content" id="tab-research">
+                <h2 class="section-title">🔬 Исследования</h2>
+                <div class="research-list" id="researchList"></div>
+            </div>
+
+            <div class="tab-content" id="tab-quests">
+                <h2 class="section-title">📜 Квесты</h2>
+                <div class="quest-list" id="questList"></div>
+            </div>
+
+            <div class="tab-content" id="tab-casino">
+                <h2 class="section-title">🎰 Казино</h2>
+                <div class="casino-box">
+                    <div class="casino-info">
+                        <div>Ставка: <span id="betAmount">100</span> NEON</div>
+                        <div class="casino-slots" id="casinoSlots">🍒 🍒 🍒</div>
+                        <div class="casino-result" id="casinoResult">Крути и выигрывай!</div>
+                    </div>
+                    <div class="casino-controls">
+                        <button class="casino-bet active" data-bet="100">100</button>
+                        <button class="casino-bet" data-bet="1000">1K</button>
+                        <button class="casino-bet" data-bet="10000">10K</button>
+                        <button class="casino-bet" data-bet="max">MAX</button>
+                    </div>
+                    <button class="casino-spin" id="spinBtn">🎰 КРУТИТЬ</button>
+                    <p class="casino-hint">Три одинаковых = выигрыш. Джекпот 💎💎💎 = x10!</p>
+                </div>
+
+                <h2 class="section-title">🎁 Ежедневная награда</h2>
+                <div class="daily-box">
+                    <div class="daily-streak">Серия дней: <span id="dailyStreak">0</span></div>
+                    <button class="daily-claim" id="dailyClaimBtn">ЗАБРАТЬ НАГРАДУ</button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-prestige">
+                <h2 class="section-title">Престиж</h2>
+                <div class="prestige-box">
+                    <div class="prestige-info">
+                        <div class="prestige-line">Уровень престижа: <b id="pLevel">0</b></div>
+                        <div class="prestige-line">Множитель дохода: <b id="pMultiplier">×1.0</b></div>
+                        <div class="prestige-line">Доступно NEON-ядер: <b id="pCores">0</b></div>
+                    </div>
+                    <button class="prestige-btn" id="prestigeBtn">СБРОС И ПРЕСТИЖ</button>
+                    <p class="prestige-hint">Сбрасывает баланс, улучшения, фермы и компанию. Сохраняет магазин, науку, достижения, квесты. Даёт +25% дохода за уровень.</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-achievements">
+                <h2 class="section-title">Достижения</h2>
+                <div class="achievements-list" id="achievementsList"></div>
+            </div>
+
+            <div class="tab-content" id="tab-stats">
+                <h2 class="section-title">Статистика</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+                <button class="reset-btn" id="hardResetBtn">⚠ Полный сброс игры</button>
+            </div>
+
+            <div class="tab-content" id="tab-settings">
+                <h2 class="section-title">Настройки</h2>
+                <div class="settings-list">
+                    <label class="setting"><span>🔊 Звуки</span><input type="checkbox" id="soundToggle" checked></label>
+                    <label class="setting"><span>✨ Частицы фона</span><input type="checkbox" id="bgToggle" checked></label>
+                    <label class="setting"><span>💾 Автосохранение</span><input type="checkbox" id="autoSaveToggle" checked></label>
+                    <button class="reset-btn" id="exportBtn">📤 Экспорт сохранения</button>
+                    <button class="reset-btn" id="importBtn">📥 Импорт сохранения</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
